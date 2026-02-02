@@ -1,0 +1,34 @@
+[project]
+name = "microservice-rca-simulation"
+version = "1.0.0"
+description = "Large-scale microservice simulation for Root Cause Analysis benchmarking"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "networkx>=3.0",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pyyaml>=6.0",
+    "matplotlib>=3.7",
+    "tqdm>=4.65",
+    "ipython==9.9.0",
+    "scikit-learn>=1.3.0",
+    "dowhy>=0.11",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "ipython>=8.0",
+]
+
+[project.scripts]
+generate-dataset = "src.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]

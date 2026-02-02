@@ -1,0 +1,111 @@
+# Default configuration for microservice RCA simulation
+# This file documents all available options
+
+# Random seed for reproducibility
+seed: 42
+
+# Output configuration
+output:
+  base_dir: "./output/simulation_100_microservices"
+  format: "csv"
+  compression: null  # or "gzip"
+
+# Graph configuration
+graph:
+  n_nodes: 100
+  n_layers: 5
+  layer_distribution: [0.03, 0.07, 0.20, 0.35, 0.35]
+  min_out_degree: 1
+  max_out_degree: 8
+  cross_layer_probability: 0.1
+  target_nodes: ["node_000", "node_001"]  # Layer 0 API gateways
+
+# Node type distribution (should sum to n_nodes)
+node_types:
+  api_gateway: 2
+  web_service: 35
+  lambda_function: 15
+  database_sql: 10
+  database_nosql: 8
+  cache: 8
+  message_queue: 7
+  object_storage: 5
+  search_service: 3
+  ml_inference: 4
+  external_api: 3
+
+# Metric configuration
+metrics:
+  time_resolution_minutes: 5
+  normal_period_days: 14
+  issue_duration_range: [12, 48]  # 1-4 hours in 5-min intervals
+
+  latency:
+    quantiles: [0.50, 0.90, 0.95, 0.99]
+    include_average: true
+    noise_std_fraction: 0.05
+
+  availability:
+    noise_std_fraction: 0.001
+
+  requests:
+    include_error_count: true
+
+# Baseline generation
+baseline:
+  propagation_factor: 0.3  # How much parent latency affects child
+  dependency_weight: 0.1   # Availability dependency strength
+  temporal_patterns:
+    - diurnal
+    - weekly
+  autocorrelation: 0.7
+
+# Fault injection configuration
+faults:
+  n_fault_nodes: 18
+  issues_per_node: 10
+  train_test_split: 0.5
+  split_method: "by_fault_node"  # or "random"
+
+  # Fault type distribution per node
+  fault_distribution:
+    cpu_hog: 0.15
+    memory_leak: 0.10
+    request_overload: 0.15
+    misconfiguration: 0.15
+    network_partition: 0.10
+    dependency_timeout: 0.10
+    cold_start: 0.05
+    cache_miss_storm: 0.05
+    connection_pool_exhaustion: 0.05
+    disk_io_saturation: 0.05
+    gc_pause: 0.03
+    thread_starvation: 0.02
+
+# Propagation model
+propagation:
+  decay_factor: 0.7
+  latency_mode: "additive"
+  availability_mode: "multiplicative"
+  max_distance: 10
+
+# Traffic scenarios
+traffic_scenarios:
+  low_traffic:
+    mean_rps: 500
+    std_rps: 50
+    pattern: "constant"
+    description: "Low constant traffic"
+
+  high_traffic:
+    mean_rps: 5000
+    std_rps: 500
+    pattern: "constant"
+    description: "High constant traffic"
+
+  temporal_traffic:
+    base_rps: 2000
+    pattern: "combined"
+    peak_multiplier: 2.5
+    trough_multiplier: 0.3
+    description: "Variable traffic with diurnal and weekly patterns"
